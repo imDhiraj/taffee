@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Taffee the dragon</title>
+<meta name="description" content="Meet Taffee, a very small dragon with a very big fire. Light him up, walk him through four paintings and color him yourself.">
+<meta name="theme-color" content="#F2C230">
+<link rel="canonical" href="https://imdhiraj.github.io/taffee/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taffee the dragon">
+<meta property="og:description" content="Meet Taffee, a very small dragon with a very big fire. Light him up, walk him through four paintings and color him yourself.">
+<meta property="og:url" content="https://imdhiraj.github.io/taffee/">
+<meta property="og:image" content="https://imdhiraj.github.io/taffee/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A small green dragon breathing a huge flame that says Small dragon. Big fire.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Figtree:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--yellow:#F2C230;--sun:#F7D159;--green:#6DBE4B;--fire:#F26A21;--gold:#F9E3A0;--ink:#1F2A1C;--white:#FAFAF7;--sketch:#A87B08}
+*{box-sizing:border-box}
+body{margin:0;background:var(--yellow);color:var(--ink);font:600 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.opening{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:12px;padding:20px clamp(16px,5vw,72px) 32px;max-width:1500px;margin:auto}
+.name{font:400 32px/1.2 'Caveat Brush',cursive}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#scene{flex:1 1 0;min-height:240px;width:100%;overflow:visible}
+@media(orientation:portrait){#scene{min-height:440px}}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+#go{min-height:56px;min-width:172px;padding:0 28px;border:3px solid var(--ink);border-radius:10px;background:var(--fire);color:var(--ink);font:700 19px Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#go:hover{background:#FF8440}
+#go:active{transform:translateY(2px)}
+button:focus-visible,a:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+footer a{color:var(--ink);min-height:44px;display:inline-flex;align-items:center;gap:.3em;margin-inline-start:auto;text-underline-offset:4px}
+#meet{background:var(--gold);border-top:4px solid var(--ink)}
+.wrap{max-width:1240px;margin:auto;padding:clamp(48px,8vw,104px) clamp(16px,5vw,72px);display:flex;flex-wrap:wrap;align-items:center;gap:40px clamp(40px,7vw,96px)}
+.easel{flex:1 1 280px;max-width:500px;margin:auto}
+.canvas{width:90%;margin:auto;padding:12px;background:var(--white);border:4px solid var(--ink)}
+.canvas svg{display:block;width:100%;height:auto}
+.ledge{height:20px;background:#D9B27C;border:4px solid var(--ink)}
+.legs{height:44px;margin:0 16%;border:solid #D9B27C;border-width:0 18px;outline:0}
+.facts{flex:1 1 300px}
+h2{margin:0;font:400 clamp(42px,6vw,64px)/1.05 'Caveat Brush',cursive}
+.facts p{margin:12px 0 28px;font-size:19px;max-width:34ch}
+#facts{display:grid;gap:12px}
+#facts button{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:64px;padding:12px 20px;text-align:start;border:3px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:600 18px/1.3 Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#facts button:hover{background:var(--sun)}
+#facts button[aria-pressed=true]{background:var(--green)}
+.paint{fill:var(--yellow);transition:fill .4s}
+[data-show=fears] .paint{fill:#8FC3DC}
+.prop{display:none}
+[data-show=mood] .mood,[data-show=loves] .loves,[data-show=fears] .fears{display:inline}
+.mood circle{animation:smoke 2.4s ease-in-out infinite alternate}.mood circle:nth-child(2){animation-delay:-.8s}.mood circle:nth-child(3){animation-delay:-1.6s}
+.toast{animation:smoke 1.2s ease-in-out infinite alternate}
+.rain{animation:drip .7s linear infinite}
+.brow{display:none}[data-show=fears] .brow{display:inline}[data-show=fears] .shut{display:none}
+[data-show=fears] #sitter .body{animation:shiver .16s linear infinite alternate}
+@keyframes smoke{from{transform:translateY(5px)}to{transform:translateY(-8px)}}
+@keyframes drip{from{transform:translate(4px,-12px);opacity:.3}50%{opacity:1}to{transform:translate(-6px,18px);opacity:.2}}
+@keyframes shiver{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+#story{background:var(--yellow);border-top:4px solid var(--ink)}
+.head,.bar{max-width:1240px;margin:auto;padding:clamp(40px,6vw,72px) clamp(16px,5vw,72px) 28px}
+.stage{position:relative;max-width:1536px;margin:auto;border-block:4px solid var(--ink)}
+#reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#reel::-webkit-scrollbar{display:none}
+#reel:focus-visible{outline:4px solid var(--white);outline-offset:-8px}
+.scene{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;height:clamp(400px,41.7vw,640px);border-inline:7px solid var(--white)}
+.scene svg,#walker{display:block;width:100%;height:100%}
+#walker{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.after{opacity:0;transition:opacity .6s .5s}.done .after{opacity:1}
+.window,.glass{transition:fill .6s .5s}.done .window{fill:var(--yellow)}.done .glass{fill:var(--gold)}
+.smoke circle{animation:smoke 2.4s ease-in-out infinite alternate}
+#petals ellipse{opacity:0;transform:translate(var(--sx),var(--sy));transition:transform 1.6s cubic-bezier(.3,.1,.5,1),opacity .2s;transition-delay:var(--w)}
+.done #petals ellipse{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.bloom{transition:opacity .4s .5s}.done .bloom:nth-child(odd){opacity:0}
+.spot,.turn,.step{transform-box:view-box}
+.spot{transform:translate(352px,172px) scale(.65);transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+.turn{transform-origin:190px 0}.step{transform-origin:200px 368px}
+.spit{transform-box:view-box;transform-origin:316px 168px;transform:scale(0)}
+.zzz,.nod{display:none}
+#walker.walk .step{animation:walk .3s ease-in-out infinite alternate}
+#walker.walk .spot{transition-duration:.35s}
+#walker.left .turn{transform:scaleX(-1)}
+#walker[data-pose=mountain] .spot{transform:translate(650px,20px) scale(.26)}
+#walker[data-pose=lake] .zzz,#walker[data-pose=lake] .nod{display:inline}
+#walker[data-pose=lake] .lid{animation:none;transform:none}
+#walker[data-pose=lake] .step{animation:doze 1.8s ease-in-out infinite alternate}
+#walker.now[data-pose=blossom] .step{animation:sneeze .8s ease-out}
+#walker.now[data-pose=lantern] .spit{animation:spit 1s ease-out}
+@keyframes walk{from{transform:rotate(-5deg)}50%{transform:translateY(-14px)}to{transform:rotate(5deg)}}
+@keyframes doze{from{transform:scale(1)}to{transform:scale(1.03,.95)}}
+@keyframes sneeze{0%{transform:none}45%{transform:rotate(-12deg)}60%{transform:rotate(16deg)}100%{transform:none}}
+@keyframes spit{0%{transform:scale(0)}35%,65%{transform:scale(1)}100%{transform:scale(0)}}
+#play{background:var(--white);border-top:4px solid var(--ink)}
+.art{flex:1.5 1 320px;border:4px solid var(--ink)}
+.art svg{display:block;width:100%;height:auto;overflow:hidden;touch-action:manipulation}
+#page [data-part]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#page [data-part]:hover{filter:brightness(.93)}
+#page [data-part]:focus{outline:none}
+#page [data-part]:focus-visible{outline:4px solid #24479C;outline-offset:2px}
+#page .tail,#page .wing{animation:none}
+#page .lid,#page .puff,#page .open{display:none}
+#page .eye,#page .line{pointer-events:none}#page [data-part]{pointer-events:auto}
+#page [data-part=cheek]{stroke:var(--ink);stroke-width:4;opacity:1}
+#sweep{transform:translate(-1400px,-60px) scale(1.15);visibility:hidden}
+#sweep.go{visibility:visible;animation:sweep 1.2s ease-in-out}
+@keyframes sweep{to{transform:translate(620px,-60px) scale(1.15)}}
+.kit{flex:1 1 300px;display:flex;flex-direction:column;gap:18px}
+.kit p{margin:0;font-size:19px;min-height:3em;max-width:34ch}
+#paints{display:grid;grid-template-columns:repeat(5,52px);gap:12px;margin-bottom:6px}
+#paints button{width:52px;height:52px;padding:0;border:3px solid var(--ink);border-radius:50%;cursor:pointer;touch-action:manipulation}
+#paints button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}
+.moves #burn{background:var(--fire)}.moves #burn:hover{background:#FF8440}
+.moves #hang{background:var(--green)}
+#gallery{background:var(--gold);border-top:4px solid var(--ink)}
+.hall{max-width:1240px;margin:auto;padding:clamp(48px,7vw,88px) clamp(16px,5vw,72px)}
+.hall p{margin:12px 0 36px;font-size:19px}
+#easels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 28px}
+@media(max-width:860px){#easels{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}}
+#easels figure{margin:0}
+#easels .canvas{display:block;padding:8px;aspect-ratio:1;font:inherit;color:inherit;border-radius:0}
+#easels button.canvas{cursor:zoom-in;transition:transform .2s;touch-action:manipulation}
+#easels button.canvas:hover{transform:rotate(-1.5deg) translateY(-4px)}
+#easels .canvas>*{display:block;width:100%;height:100%;object-fit:cover}
+#easels .bare{background:repeating-linear-gradient(0deg,#0000 0 5px,#1F2A1C0D 5px 6px),repeating-linear-gradient(90deg,#fff 0 5px,#F1F1EC 5px 6px)}
+#easels .ledge{height:16px}#easels .legs{height:32px;border-width:0 12px}
+.pick,#put-back{display:block;min-height:48px;margin:10px auto 0;padding:0 18px;border:3px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.pick:hover,#put-back:hover{background:var(--sun)}
+.pick[aria-pressed=true]{background:var(--green)}
+#put-back{margin:-20px 0 28px}
+#put-back[hidden]{display:none}
+#easels .blank{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;color:var(--ink);text-underline-offset:4px;font-weight:700}
+figcaption{margin-top:12px;font-weight:700;line-height:1.35;text-align:center}
+#close-up{width:min(92vw,640px);max-height:94vh;padding:16px;border:4px solid var(--ink);background:var(--white);color:var(--ink)}
+#close-up::backdrop{background:#1F2A1CCC}
+#big>*{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
+.plate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}.plate h3{margin:0}
+.plate .moves button{min-height:48px;padding:0 16px;font-size:16px}
+.plate #shut-it{background:var(--fire)}
+.plate [hidden]{display:none}
+#end{background:#143A2A;color:var(--white);border-top:4px solid var(--ink);padding:clamp(48px,7vw,88px) clamp(16px,5vw,72px);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+#sleeper{width:min(100%,460px);height:auto}
+#sleeper .nod{display:inline}
+#sleeper .lid{animation:none;transform:none}
+#sleeper .body{animation:doze 1.8s ease-in-out infinite alternate}
+#sleeper .snore{fill:var(--gold);animation:smoke 1.8s ease-in-out infinite alternate}
+#end p{margin:0;font-size:19px}
+#end .moves{justify-content:center;margin-top:8px}
+#again{background:var(--fire)!important}#again:hover{background:#FF8440!important}
+#end button:focus-visible{outline-color:var(--yellow)}
+#link{width:min(100%,460px);min-height:48px;padding:0 14px;border:3px solid var(--gold);border-radius:10px;background:var(--white);color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;text-align:center}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 40px;padding-block:28px clamp(48px,7vw,88px)}
+.tale{flex:1 1 320px;min-height:104px}
+h3{margin:0 0 4px;font:400 32px/1.15 'Caveat Brush',cursive}
+.tale p{margin:0;font-size:19px;max-width:44ch}
+.moves{display:flex;flex-wrap:wrap;gap:12px}
+.moves button{min-height:56px;padding:0 22px;border:3px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:700 18px Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.moves button:hover{background:var(--gold)}.moves button:disabled{opacity:.45;cursor:default}
+.moves #act{background:var(--fire);min-width:154px}.moves #act:hover{background:#FF8440}
+@media(max-width:480px){.moves{width:100%}.moves button{padding:0 16px;flex:1 1 auto}.bar .moves{flex-wrap:nowrap}.bar .moves button{flex:none}.bar .moves #act{flex:1;min-width:0}}
+svg text{font-family:'Caveat Brush',cursive;fill:var(--ink);text-anchor:middle}
+.line{stroke:var(--ink);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+#dragon{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.body,.tail,.wing,.lid,#flame,#words{transform-box:view-box}
+.body{transform-origin:200px 368px}
+.tail{transform-origin:140px 290px;animation:wag 2.6s ease-in-out infinite alternate}
+.wing{transform-origin:134px 270px;animation:flap 2.6s ease-in-out infinite alternate}
+.lid{transform-origin:224px 113px;animation:blink 4.5s infinite}
+#flame{transform:scale(0);visibility:hidden}
+#words{opacity:0}
+.open{display:none}
+.inhale .body{transform:scale(1.07,.94);transition:transform .5s ease-out}
+.inhale .puff{opacity:1}
+.lit .body{transform:none;transition:transform .15s}
+.lit #flame{transform:none;visibility:visible;animation:whoosh .75s cubic-bezier(.2,1.3,.4,1)}
+.lit #words{opacity:1;animation:show .8s}
+.lit .open{display:inline}.lit .shut,.lit #sketch{display:none}
+.lit .wing{animation-duration:.35s}
+#embers circle{opacity:0;animation:rise 1.5s ease-out}
+@keyframes wag{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+@keyframes flap{from{transform:rotate(-4deg)}to{transform:rotate(8deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+@keyframes whoosh{from{transform:scale(0)}}
+@keyframes show{0%,45%{opacity:0}}
+@keyframes rise{from{transform:none;opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.lid{transform:scaleY(0)}}
+</style>
+</head>
+<body>
+<main>
+<section class="opening">
+<span class="name" data-name>Taffee</span>
+<h1 class="sr">Small dragon. Big fire.</h1>
+<svg id="scene" viewBox="0 0 1200 575" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <g id="strokes" fill="none" stroke="var(--sun)" stroke-linecap="round" opacity=".55"></g>
+  <path id="ground" class="line" fill="none"/>
+  <g id="sketch"><path id="outline" fill="none" stroke="var(--sketch)" stroke-width="5" stroke-dasharray="4 16" stroke-linecap="round"/><text id="hint"></text></g>
+  <g id="flame"><path id="fire" class="line" fill="var(--fire)"/></g>
+  <g id="words"><text id="w1">Small dragon.</text><text id="w2">Big fire.</text></g>
+  <g id="embers" fill="var(--fire)" stroke="var(--ink)" stroke-width="4"></g>
+  <g id="dragon"><rect x="10" y="10" width="320" height="380" fill="transparent"/><g class="body">
+    <g class="line">
+      <g class="tail"><path d="M150 300C110 345 40 345 30 295 26 270 50 262 56 282 62 304 96 296 130 262Z" data-part="tail" fill="var(--c-tail,var(--green))"/><path d="M42 276C18 268 14 246 26 232 46 238 58 254 42 276Z" data-part="tip" fill="var(--c-tip,var(--fire))"/></g>
+      <path class="wing" d="M136 262C116 216 80 196 44 204 60 214 62 226 58 238 76 232 88 242 88 256 104 250 118 262 134 284Z" data-part="wing" fill="var(--c-wing,var(--gold))"/>
+      <path d="M128 240C108 300 112 362 165 368L240 368C288 358 278 280 246 232Z" data-part="body" fill="var(--c-body,var(--green))"/>
+      <path d="M206 238C186 290 192 342 216 366 268 360 264 288 242 232Z" data-part="belly" fill="var(--c-belly,var(--gold))"/>
+      <path d="M200 312L260 308M204 340L256 338" fill="none" stroke-width="5"/>
+      <path d="M118 146C92 122 74 134 66 150 84 154 88 166 84 182 100 176 112 182 120 192Z" data-part="ear" fill="var(--c-ear,var(--gold))"/>
+      <path d="M152 84C140 54 150 32 170 20 168 42 180 54 188 72ZM208 72C206 46 222 30 242 26 234 44 238 58 236 80Z" data-part="horns" fill="var(--c-horns,var(--white))"/>
+      <path d="M110 150C110 85 165 60 215 70 250 77 262 105 268 125 300 122 320 140 317 165 314 190 290 200 262 200 250 236 200 250 165 240 125 230 110 195 110 150Z" data-part="head" fill="var(--c-head,var(--green))"/>
+      <path class="shut" d="M306 180C292 194 270 196 254 186" fill="none"/>
+      <path class="open" d="M314 166C300 172 284 178 268 178 272 204 302 206 314 166Z" fill="var(--fire)"/>
+      <path d="M196 278C220 276 238 266 248 250 262 242 274 258 262 272 248 292 224 302 200 302 188 300 186 282 196 278Z" data-part="limbs" fill="var(--c-limbs,var(--green))"/>
+      <ellipse cx="166" cy="366" rx="36" ry="16" data-part="limbs" fill="var(--c-limbs,var(--green))"/><ellipse cx="250" cy="366" rx="36" ry="16" data-part="limbs" fill="var(--c-limbs,var(--green))"/>
+    </g>
+    <g class="eye"><ellipse cx="224" cy="132" rx="11" ry="17" fill="var(--ink)"/><circle cx="228" cy="125" r="4.5" fill="#fff"/></g>
+    <ellipse class="lid" cx="224" cy="132" rx="17" ry="22" data-part="head" fill="var(--c-head,var(--green))"/>
+    <circle cx="296" cy="146" r="4" fill="var(--ink)"/>
+    <ellipse cx="216" cy="176" rx="15" ry="8" data-part="cheek" fill="var(--c-cheek,var(--fire))" opacity=".55"/>
+    <circle class="puff" cx="250" cy="180" r="24" data-part="head" fill="var(--c-head,var(--green))" stroke="var(--ink)" stroke-width="7" opacity="0"/>
+  </g></g>
+</svg>
+<footer><button id="go" type="button">Breathe fire</button><span id="say" role="status">He has been holding it in all day.</span><a href="#meet">Meet <span data-name>Taffee</span></a></footer>
+</section>
+<section id="meet">
+<div class="wrap">
+  <div class="easel">
+    <div class="canvas"><svg id="portrait" viewBox="0 0 480 480" data-show="mood" aria-hidden="true">
+      <rect class="paint" width="480" height="480"/>
+      <path class="line" d="M50 454C160 446 320 460 440 450" fill="none"/>
+      <g id="sitter" transform="translate(56 68)"></g>
+      <g class="prop mood line" fill="var(--white)"><circle cx="388" cy="196" r="13"/><circle cx="410" cy="150" r="20"/><circle cx="396" cy="88" r="29"/></g>
+      <g class="prop loves line"><g class="toast"><path d="M322 300C304 284 318 258 344 262 368 246 408 254 410 278 420 292 408 302 402 304L398 356 328 352Z" fill="#D9B27C"/><path d="M340 288C352 276 380 278 388 290L384 336 344 334Z" fill="var(--gold)"/></g><path d="M364 398H444L436 448H372Z" fill="var(--white)"/><path d="M364 398C364 382 444 382 444 398 444 408 432 408 430 420 428 430 418 430 416 418 414 408 364 412 364 398Z" fill="var(--fire)"/></g>
+      <g class="prop fears line"><path d="M130 78C96 78 92 38 128 36 136 6 188 4 202 26 232 6 274 18 276 42 312 42 312 78 282 78Z" fill="var(--white)"/><path class="rain" d="M120 104L112 128M88 150L80 174M306 104L298 128M342 150L334 174M380 110L372 134M96 220L88 244M400 220L392 244" fill="none" stroke="#24479C"/></g>
+    </svg></div><div class="ledge"></div><div class="legs"></div>
+  </div>
+  <div class="facts">
+    <h2>Meet <span data-name>Taffee</span></h2>
+    <p>He is the size of a teacup and very sure he is enormous.</p>
+    <div id="facts">
+      <button type="button" data-fact="mood" aria-pressed="true"><b>Mood</b><span>Proud, a bit smoky</span></button>
+      <button type="button" data-fact="loves" aria-pressed="false"><b>Loves</b><span>Wet paint and warm toast</span></button>
+      <button type="button" data-fact="fears" aria-pressed="false"><b>Fears</b><span>Rain. Even the word.</span></button>
+    </div>
+  </div>
+</div>
+</section>
+<section id="story">
+<div class="head"><h2>He walks through the paintings</h2></div>
+<div class="stage">
+  <div id="reel" tabindex="0" role="group" aria-label="Four paintings, side by side">
+    <div class="scene" data-scene="mountain"><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="1200" height="500" fill="#8FC3DC"/>
+      <g fill="var(--white)"><path d="M110 130C70 130 72 88 110 90 118 56 176 56 186 88 222 80 236 130 200 130Z"/><path d="M930 90C900 90 902 58 930 60 938 34 984 34 992 58 1020 54 1030 90 1002 90Z"/></g>
+      <path class="line" d="M-20 440L210 240 330 330 480 230 640 440ZM860 440L1010 220 1220 440Z" fill="#4F9A6A"/>
+      <path class="line" d="M430 440L620 210 672 122C690 110 716 110 732 124L800 250 960 440Z" fill="#2F7A4C"/>
+      <path d="M700 118L728 124 796 252 952 438 740 438 770 330 712 270 730 200Z" fill="#A9C94A"/>
+      <g class="after"><path class="line" d="M766 188V92" fill="none"/><path class="line" d="M766 94L826 110 766 130Z" fill="var(--fire)"/></g>
+      <path class="line" d="M-20 420C200 408 420 428 620 418 840 408 1040 430 1220 420V520H-20Z" fill="#A9C94A"/>
+    </svg></div>
+    <div class="scene" data-scene="blossom"><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="1200" height="500" fill="#A9D3E6"/>
+      <path class="line" d="M-20 420C200 408 420 428 620 418 840 408 1040 430 1220 420V520H-20Z" fill="#F7C6D3"/>
+      <path d="M842 440C822 340 800 280 730 220 670 170 560 130 430 112M800 300C850 230 920 180 1040 150M730 220C710 160 720 100 750 50M910 200C930 140 970 100 1010 70" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+      <path d="M842 440C822 340 800 280 730 220 670 170 560 130 430 112M800 300C850 230 920 180 1040 150M730 220C710 160 720 100 750 50M910 200C930 140 970 100 1010 70" fill="none" stroke="#8A5A3C" stroke-width="17" stroke-linecap="round"/>
+      <g id="blossoms"></g><g id="petals" fill="#EE8FAB" stroke="var(--ink)" stroke-width="3"></g>
+    </svg></div>
+    <div class="scene" data-scene="lake"><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="1200" height="500" fill="#CFE6EE"/>
+      <path class="line" d="M-20 270C140 170 300 200 420 240 560 170 760 160 900 220 1020 180 1130 190 1220 220V320H-20Z" fill="#2F7A4C"/>
+      <path class="line" d="M-20 290C300 280 800 298 1220 286V450H-20Z" fill="#24479C"/>
+      <path d="M60 330H190M250 370H330M420 322H540M930 350H1060M1010 318H1120M560 372H630" stroke="#8FC3DC" stroke-width="7" stroke-linecap="round"/>
+      <path class="line" d="M-20 420C200 408 420 428 620 418 840 408 1040 430 1220 420V520H-20Z" fill="#A9C94A"/>
+      <g class="line"><path d="M786 190V146H812V200" fill="var(--white)"/><path d="M660 264H820V432H660Z" fill="var(--gold)"/><path d="M634 270L672 182H808L846 270Z" fill="#C93A32"/><path d="M764 432V350H800V432" fill="#8A5A3C"/><path class="window" d="M684 312H732V360H684ZM708 312V360M684 336H732" fill="#8FC3DC"/></g>
+      <g class="after line smoke" fill="var(--white)"><circle cx="800" cy="116" r="12"/><circle cx="820" cy="80" r="17"/><circle cx="808" cy="34" r="22"/></g>
+    </svg></div>
+    <div class="scene" data-scene="lantern"><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="1200" height="500" fill="#143A2A"/>
+      <g class="after"><circle cx="730" cy="235" r="330" fill="#1F5038"/><circle cx="730" cy="235" r="225" fill="#3E6B37"/><circle cx="730" cy="235" r="140" fill="#8E9A35"/></g>
+      <g id="stars" fill="var(--gold)"></g>
+      <path class="line" d="M-20 420C200 408 420 428 620 418 840 408 1040 430 1220 420V520H-20Z" fill="#2F7A4C"/>
+      <g stroke="var(--gold)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M730 -10V86M712 104A18 18 0 1 1 748 104" fill="none"/><path d="M664 152L700 108H760L796 152Z" fill="#8A5A3C"/><path class="glass" d="M672 152H788L804 318H656Z" fill="#0E2A1F"/><path d="M708 152L700 318M752 152L760 318" fill="none"/><path d="M644 318H816V346H644Z" fill="#8A5A3C"/></g>
+      <path class="after line" d="M730 306C692 288 712 252 732 206 744 246 770 278 730 306Z" fill="var(--fire)"/>
+    </svg></div>
+  </div>
+  <svg id="walker" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="spot"><path class="spit line" d="M316 168C350 160 390 100 450 110 440 88 480 78 500 92 540 90 556 120 540 140 560 160 530 186 500 178 480 196 446 190 440 178 400 186 350 184 316 168Z" fill="var(--fire)"/><g class="turn"><g class="step"></g></g><text class="zzz" x="330" y="-14" font-size="84">z z z</text></g></svg>
+</div>
+<div class="bar">
+  <div class="tale" aria-live="polite"><h3 id="place">The green mountain</h3><p id="tale">It is forty teacups tall. He looks up for a long time.</p></div>
+  <div class="moves"><button id="back" type="button">Back</button><button id="act" type="button">Climb it</button><button id="next" type="button">Next</button></div>
+</div>
+</section>
+<section id="play">
+<div class="wrap">
+  <div class="art"><svg id="page" viewBox="0 0 560 480" role="group" aria-label="A blank drawing of the dragon to color">
+    <rect data-part="paper" width="560" height="480" fill="var(--c-paper,#fff)"/>
+    <path class="line" d="M60 440C200 430 380 448 510 436" fill="none"/>
+    <g id="model" transform="translate(92 34) scale(1.05)"></g>
+    <path id="sweep" class="line" fill="var(--fire)"/>
+  </svg></div>
+  <div class="kit">
+    <h2>Your turn to paint</h2>
+    <p id="note" role="status">Pick a paint, then tap a part of him.</p>
+    <div id="paints" role="group" aria-label="Paints"></div>
+    <div class="moves"><button id="burn" type="button">Fire breath</button><button id="undo" type="button">Undo</button><button id="wipe" type="button">Start again</button></div>
+    <div class="moves"><button id="hang" type="button">Hang in gallery</button><button id="wear" type="button">Let him wear it</button><button id="save" type="button" hidden>Save my picture</button></div>
+  </div>
+</div>
+</section>
+<section id="gallery">
+<div class="hall">
+  <h2>The little gallery</h2>
+  <p id="wall-note" role="status">Every dragon you hang stays here. Pick the one you want to see on the page.</p>
+  <button id="put-back" type="button" hidden>Put it back</button>
+  <div id="easels"></div>
+</div>
+<dialog id="close-up" aria-labelledby="cap"><div id="big"></div><div class="plate"><h3 id="cap"></h3><div class="moves"><button id="edit" type="button">Paint it again</button><button id="down" type="button">Take it down</button><button id="shut-it" type="button">Close</button></div></div></dialog>
+</section>
+<section id="end">
+  <svg id="sleeper" viewBox="0 0 600 420" aria-hidden="true">
+    <circle cx="320" cy="220" r="196" fill="#1F5038"/>
+    <g fill="var(--gold)"><circle cx="60" cy="90" r="5"/><circle cx="110" cy="220" r="4"/><circle cx="500" cy="60" r="6"/><circle cx="560" cy="190" r="4"/><circle cx="190" cy="30" r="4"/></g>
+    <path d="M60 408C200 398 400 414 550 404" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round"/>
+    <g id="bed" transform="translate(110 22)"></g>
+    <text class="snore" x="478" y="132" font-size="64">z z z</text>
+  </svg>
+  <h2>That is all the fire he has today</h2>
+  <p id="bye" role="status">Shh. He is saving up for tomorrow.</p>
+  <div class="moves"><button id="again" type="button">Light him up again</button><button id="share" type="button">Share the dragon</button></div>
+  <input id="link" type="text" readonly hidden aria-label="Link to this page">
+</section>
+</main>
+<script>
+{
+// Change the dragon's name here. It updates everywhere on the page.
+const NAME = 'Taffee';
+// The page runs on its own site and inside Claude. HOME is the address that Share the dragon gives out.
+const IN_CLAUDE = Boolean(window.claude) || /claude/.test(location.hostname);
+const HOME = IN_CLAUDE ? 'https://claude.ai/artifact/N8RzEbZH7Fd2N9k3tXtvvF' : location.href.split(/[?#]/)[0];
+
+const $ = id => document.getElementById(id);
+const scene = $('scene'), eye = scene.querySelector('.eye'), go = $('go'), say = $('say');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const tall = matchMedia('(orientation: portrait)');
+
+document.title = NAME + ' the dragon';
+document.querySelectorAll('[data-name]').forEach(e => e.textContent = NAME);
+$('hint').textContent = 'Tap ' + NAME;
+
+// Two drawings of the same scene: fire to the side on wide screens, fire overhead on phones.
+const WIDE = {
+  box: '0 0 1200 575', at: [22, 154], mouth: [338, 322], words: [815, 218, 332, 122], hint: [815, 262, 84],
+  ground: 'M40 540C200 526 420 548 620 536',
+  strokes: [[60, 90, 520, 60, 70], [640, 500, 1180, 470, 60], [20, 440, 420, 410, 54]],
+  fire: 'M338 322C390 306 420 250 450 170 470 110 520 80 570 90 560 60 590 30 640 24 630 50 650 70 690 66 740 20 820 10 880 30 860 55 880 75 920 70 980 50 1060 60 1120 110 1090 115 1085 135 1110 150 1160 170 1185 210 1190 260 1165 245 1145 255 1145 285 1150 330 1110 380 1060 400 1065 375 1045 365 1020 380 960 430 880 450 800 440 815 425 800 405 775 412 700 440 600 430 540 400 470 370 410 345 338 322Z'
+};
+const TALL = {
+  box: '0 0 600 930', at: [10, 520], mouth: [326, 690], words: [303, 262, 344, 80], hint: [305, 305, 76],
+  ground: 'M30 906C160 894 380 914 570 900',
+  strokes: [[60, 560, 300, 530, 60], [380, 800, 560, 780, 60], [40, 60, 280, 30, 44]],
+  fire: 'M326 690C410 670 440 600 424 530 330 540 230 530 170 490 180 475 170 455 150 460 80 440 40 380 40 310 55 325 75 320 75 295 60 210 90 130 160 90 158 115 180 125 200 108 250 50 340 30 410 50 392 72 408 92 435 86 500 100 545 160 550 230 535 222 518 232 524 255 570 300 575 380 545 440 535 425 515 432 515 455 530 570 460 680 326 690Z'
+};
+let view;
+const put = (id, x, y, size) => { const t = $(id); t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('font-size', size); };
+const layout = () => {
+  view = tall.matches ? TALL : WIDE;
+  scene.setAttribute('viewBox', view.box);
+  $('dragon').setAttribute('transform', `translate(${view.at})`);
+  $('ground').setAttribute('d', view.ground);
+  $('fire').setAttribute('d', view.fire);
+  $('outline').setAttribute('d', view.fire);
+  $('flame').style.transformOrigin = view.mouth.map(n => n + 'px').join(' ');
+  const [x, y1, y2, size] = view.words;
+  put('w1', x, y1, size); put('w2', x, y2, size); put('hint', ...view.hint);
+  $('strokes').innerHTML = view.strokes.map(([a, b, c, d, w]) => `<path d="M${a} ${b}Q${(a + c) / 2} ${b - 30} ${c} ${d}" stroke-width="${w}"/>`).join('');
+};
+layout();
+tall.addEventListener('change', layout);
+
+const LINES = ['Oops. That was a small one.', 'He is very proud of that.', 'Someone open a window.', 'His toast is ready.'];
+let timer, count = 0;
+const embers = () => {
+  if (still.matches) return;
+  const [, , W] = view.box.split(' ').map(Number), [x, y] = view.words;
+  $('embers').innerHTML = Array.from({ length: 14 }, () => {
+    const cx = x + (Math.random() - .5) * W * .55, cy = y + Math.random() * 120;
+    return `<circle cx="${cx}" cy="${cy}" r="${5 + Math.random() * 8}" style="--dx:${(Math.random() - .5) * 160}px;--dy:${-180 - Math.random() * 160}px;animation-delay:${.3 + Math.random() * .5}s"/>`;
+  }).join('');
+};
+const breathe = () => {
+  clearTimeout(timer);
+  $('embers').innerHTML = '';
+  scene.setAttribute('class', 'inhale');
+  timer = setTimeout(() => {
+    scene.setAttribute('class', 'lit');
+    embers();
+    go.textContent = 'Do it again';
+    say.textContent = LINES[count++ % LINES.length];
+  }, still.matches ? 0 : 550);
+};
+go.addEventListener('click', breathe);
+$('dragon').addEventListener('click', breathe);
+
+// Meet section: the same dragon sits for his portrait, and each fact changes the painting.
+const twin = scene.querySelector('.body').cloneNode(true);
+$('sitter').append(twin);
+twin.insertAdjacentHTML('beforeend', '<path class="line brow" d="M206 100Q218 84 236 92M304 184Q296 174 288 184T270 186T254 192" fill="none"/>');
+$('facts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('portrait').dataset.show = b.dataset.fact;
+  $('facts').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
+// Story: four paintings slide past while he stays in view and walks.
+const STORY = {
+  mountain: { place: 'The green mountain', act: 'Climb it', undo: 'Climb down', tale: 'It is forty teacups tall. He looks up for a long time.', end: 'He made it, and he brought his own flag.' },
+  blossom: { place: 'The blossom tree', act: 'Sneeze', undo: 'Grow it back', tale: 'The petals tickle. He can feel a sneeze coming.', end: 'Achoo! Spring is a bit shorter this year.' },
+  lake: { place: 'The lake house', act: 'Take a nap', undo: 'Wake him up', tale: 'His feet hurt. The lake is very big and very wet, so he stays on the grass.', end: 'He sleeps. Someone inside puts the kettle on.' },
+  lantern: { place: 'The lantern', act: 'Light it', undo: 'Blow it out', tale: 'Now it is dark, and nobody has lit the lantern.', end: 'One small dragon, and the whole night is warm.' }
+};
+const reel = $('reel'), walker = $('walker'), scenes = [...reel.children];
+const NOD = '<path class="line nod" d="M208 132Q224 146 240 132" fill="none"/>';
+const pal = scene.querySelector('.body').cloneNode(true);
+walker.querySelector('.step').append(pal);
+pal.insertAdjacentHTML('beforeend', NOD);
+
+const BLOOMS = [[430, 112], [490, 96], [548, 138], [610, 150], [668, 176], [735, 120], [750, 52], [700, 84], [800, 236], [860, 226], [916, 190], [950, 116], [1008, 72], [1040, 150], [980, 168], [580, 104]];
+$('blossoms').innerHTML = BLOOMS.map(([x, y], i) => `<g class="bloom" transform="translate(${x} ${y}) rotate(${i * 25})"><g fill="${i % 3 ? '#EE8FAB' : '#FAFAF7'}" stroke="var(--ink)" stroke-width="4">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-17" rx="12" ry="16" transform="rotate(${a})"/>`).join('')}</g><circle r="7" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3"/></g>`).join('');
+$('petals').innerHTML = Array.from({ length: 34 }, (_, i) => {
+  const [x, y] = BLOOMS[i % BLOOMS.length], tx = 40 + i * 37 % 150, ty = 432 + i * 23 % 56 - y;
+  return `<ellipse cx="0" cy="0" rx="11" ry="7" style="--sx:${x}px;--sy:${y}px;--x:${x + tx}px;--y:${y + ty}px;--r:${i * 47}deg;--w:${.4 + i % 7 * .09}s"/>`;
+}).join('');
+$('stars').innerHTML = [[90, 70], [210, 160], [330, 60], [470, 120], [560, 50], [900, 80], [985, 190], [1090, 60], [1140, 230], [160, 290]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${4 + i % 3 * 2}"/>`).join('');
+
+let at = 0, lastX = 0, rest;
+const show = () => {
+  const el = scenes[at], key = el.dataset.scene, t = STORY[key], done = el.classList.contains('done');
+  const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+  set('place', t.place); set('tale', done ? t.end : t.tale); set('act', done ? t.undo : t.act);
+  $('back').disabled = at === 0; $('next').disabled = at === scenes.length - 1;
+  walker.dataset.pose = done ? key : '';
+};
+const visit = i => reel.scrollTo({ left: Math.max(0, Math.min(scenes.length - 1, i)) * reel.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
+reel.addEventListener('scroll', () => {
+  const dx = reel.scrollLeft - lastX;
+  lastX = reel.scrollLeft;
+  if (dx) { walker.classList.toggle('left', dx < 0); walker.classList.add('walk'); walker.classList.remove('now'); walker.dataset.pose = ''; }
+  clearTimeout(rest);
+  rest = setTimeout(() => {
+    walker.classList.remove('walk', 'left');
+    at = Math.round(reel.scrollLeft / reel.clientWidth);
+    show();
+  }, 140);
+}, { passive: true });
+new ResizeObserver(() => { reel.scrollLeft = at * reel.clientWidth; }).observe(reel);
+reel.addEventListener('keydown', e => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (step) { e.preventDefault(); visit(at + step); }
+});
+$('back').addEventListener('click', () => visit(at - 1));
+$('next').addEventListener('click', () => visit(at + 1));
+$('act').addEventListener('click', () => { walker.classList.toggle('now', scenes[at].classList.toggle('done')); show(); });
+show();
+
+// Play: a coloring page. Every part of the dragon takes its color from a --c-part variable.
+const PAINTS = { Green: '#6DBE4B', Yellow: '#F2C230', Orange: '#F26A21', Red: '#C93A32', Pink: '#EE8FAB', Purple: '#8E5BB5', Blue: '#3E68C4', Sky: '#8FC3DC', Gold: '#F9E3A0', White: '#FFFFFF' };
+const PARTS = { paper: 'Background', tail: 'Tail', tip: 'Tail tip', wing: 'Wing', body: 'Body', belly: 'Belly', ear: 'Ear', horns: 'Horns', head: 'Head', limbs: 'Arms and feet', cheek: 'Cheek' };
+const page = $('page'), root = document.documentElement;
+$('model').append(scene.querySelector('.body').cloneNode(true));
+$('sweep').setAttribute('d', WIDE.fire);
+
+const KEY = 'dragon-colors';
+const clean = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k in PARTS && Object.values(PAINTS).includes(v)));
+let coat = {}, worn = {}, past = [], wall = [], paint = 'Green', burning, showWall = () => {};
+try { const kept = JSON.parse(localStorage.getItem(KEY)); coat = clean(kept?.coat); worn = clean(kept?.worn); if (Array.isArray(kept?.wall)) wall = kept.wall.map(clean); } catch {}
+
+const draw = () => {
+  for (const k in PARTS) {
+    page.style.setProperty('--c-' + k, coat[k] || '#FFFFFF');
+    if (k !== 'paper') worn[k] ? root.style.setProperty('--c-' + k, worn[k]) : root.style.removeProperty('--c-' + k);
+  }
+  const blank = !Object.keys(coat).length;
+  $('undo').disabled = !past.length;
+  $('wipe').disabled = blank;
+  $('wear').textContent = Object.keys(worn).length ? 'Back to green' : 'Let him wear it';
+  $('wear').disabled = blank && !Object.keys(worn).length;
+  $('hang').disabled = blank;
+  showWall();
+  try { localStorage.setItem(KEY, JSON.stringify({ coat, worn, wall })); } catch {}
+};
+// What he wears: every part as painted, with unpainted parts left white.
+const suit = c => Object.fromEntries(Object.keys(PARTS).filter(k => k !== 'paper').map(k => [k, c[k] || '#FFFFFF']));
+const same = (a, b) => Object.keys(PARTS).every(k => a[k] === b[k]);
+const change = next => { past.push(coat); coat = next; draw(); };
+const tell = text => { $('note').textContent = text; };
+
+$('paints').innerHTML = Object.entries(PAINTS).map(([n, c]) => `<button type="button" aria-label="${n}" aria-pressed="${n === paint}" data-paint="${n}" style="background:${c}"></button>`).join('');
+$('paints').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  paint = b.dataset.paint;
+  $('paints').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  tell(`${paint} is on your brush. Tap a part of him.`);
+});
+const named = new Set();
+page.querySelectorAll('[data-part]').forEach(el => {
+  const k = el.dataset.part;
+  if (named.has(k)) return;
+  named.add(k);
+  el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', PARTS[k]);
+});
+const dab = el => {
+  const k = el?.dataset.part;
+  if (!k || coat[k] === PAINTS[paint]) return;
+  change({ ...coat, [k]: PAINTS[paint] });
+  tell(`${PARTS[k]}: ${paint.toLowerCase()}.`);
+};
+page.addEventListener('click', e => dab(e.target.closest('[data-part]')));
+page.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dab(e.target.closest('[data-part]')); } });
+
+$('burn').addEventListener('click', () => {
+  if (burning) return;
+  const all = Object.values(PAINTS).slice(0, 9), next = {};
+  for (const k in PARTS) next[k] = all[Math.floor(Math.random() * all.length)];
+  while (next.paper === next.body || next.paper === next.head) next.paper = all[Math.floor(Math.random() * all.length)];
+  while (next.belly === next.body) next.belly = all[Math.floor(Math.random() * all.length)];
+  burning = true;
+  const sweep = $('sweep');
+  if (!still.matches) sweep.setAttribute('class', 'line go');
+  setTimeout(() => { change(next); tell('His fire picked the colors. Change any you like.'); }, still.matches ? 0 : 600);
+  setTimeout(() => { sweep.setAttribute('class', 'line'); burning = false; }, still.matches ? 0 : 1200);
+});
+$('undo').addEventListener('click', () => { if (past.length) { coat = past.pop(); draw(); tell('One step back.'); } });
+$('wipe').addEventListener('click', () => { change({}); tell('A clean page. Pick a paint.'); });
+$('wear').addEventListener('click', () => {
+  const off = Object.keys(worn).length;
+  worn = off ? {} : suit(coat);
+  draw();
+  tell(off ? 'He is green again, all over the page.' : 'He is wearing your colors now. Scroll up and see.');
+});
+draw();
+
+// The finished painting as a PNG.
+const picture = async () => {
+  const copy = page.cloneNode(true);
+  copy.querySelector('#sweep').remove();
+  copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  copy.setAttribute('width', 1120); copy.setAttribute('height', 960);
+  copy.style.setProperty('--ink', '#1F2A1C');
+  copy.insertAdjacentHTML('afterbegin', '<style>.line{stroke:#1F2A1C;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}.lid,.puff,.open{display:none}[data-part=cheek]{stroke:#1F2A1C;stroke-width:4;opacity:1}</style>');
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = 1200; c.height = 1160;
+  const x = c.getContext('2d');
+  x.fillStyle = '#FAFAF7'; x.fillRect(0, 0, 1200, 1160);
+  x.drawImage(img, 40, 40, 1120, 960);
+  x.strokeStyle = '#1F2A1C'; x.lineWidth = 8; x.strokeRect(40, 40, 1120, 960);
+  x.fillStyle = '#1F2A1C'; x.font = "72px 'Caveat Brush', cursive"; x.textAlign = 'center';
+  x.fillText(`${NAME}, painted by me`, 600, 1100);
+  return new Promise(done => c.toBlob(done, 'image/png'));
+};
+const offerSave = keep => {
+  $('save').hidden = false;
+  $('save').addEventListener('click', async () => {
+    try { await keep(NAME.toLowerCase() + '.png', await picture()); tell('Your picture is ready. Hang it somewhere nice.'); }
+    catch { tell('The picture was not saved. You can try again.'); }
+  });
+};
+if (IN_CLAUDE) {
+  // Claude hands files over itself, and only to some viewers. The button stays hidden for the rest.
+  window.claude?.use?.('downloads').then(d => d && offerSave((filename, data) => d.save({ filename, data }))).catch(() => {});
+} else {
+  offerSave((name, blob) => {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  });
+}
+
+// Gallery. Easels show the original dragon, then every one this visitor hung, then these paintings.
+// Add a painting with a picture file and a title, for example { src: 'mountain.jpg', title: 'Green mountain' }.
+const PAINTINGS = [];
+const MOST = 11;
+const ORIGINAL = { paper: '#F2C230', tail: '#6DBE4B', tip: '#F26A21', wing: '#F9E3A0', body: '#6DBE4B', belly: '#F9E3A0', ear: '#F9E3A0', horns: '#FAFAF7', head: '#6DBE4B', limbs: '#6DBE4B', cheek: '#F26A21' };
+const blankPage = page.cloneNode(true);
+['id', 'role', 'aria-label'].forEach(a => blankPage.removeAttribute(a));
+blankPage.setAttribute('aria-hidden', 'true');
+blankPage.setAttribute('viewBox', '40 0 480 480');
+blankPage.querySelector('#sweep').remove();
+blankPage.querySelector('#model').removeAttribute('id');
+blankPage.querySelectorAll('.lid,.puff,.open').forEach(e => e.remove());
+blankPage.querySelectorAll('[data-part]').forEach(e => ['role', 'tabindex', 'aria-label'].forEach(a => e.removeAttribute(a)));
+const portrait = c => {
+  const el = blankPage.cloneNode(true);
+  for (const k in PARTS) el.style.setProperty('--c-' + k, c[k] || '#FFFFFF');
+  return el;
+};
+const nameOf = i => {
+  const first = c => Object.keys(PAINTS).find(n => PAINTS[n] === (c.head || '#FFFFFF'));
+  const n = first(wall[i]), twins = wall.slice(0, i).filter(c => first(c) === n).length;
+  return `${n} ${NAME}${twins ? ' ' + (twins + 1) : ''}`;
+};
+const make = (tag, props, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
+let open = -1, taken;
+const easel = (picture, title, foot, index = -1) => {
+  const frame = make(picture ? 'button' : 'div', { className: picture ? 'canvas' : 'canvas bare' });
+  if (picture) {
+    frame.type = 'button';
+    frame.setAttribute('aria-label', 'See up close: ' + title);
+    frame.append(picture);
+    frame.addEventListener('click', () => {
+      open = index;
+      $('big').replaceChildren(picture.cloneNode(true));
+      $('cap').textContent = title;
+      $('edit').hidden = $('down').hidden = index < 0;
+      $('close-up').showModal();
+    });
+  }
+  const fig = make('figure', {}, frame, make('div', { className: 'ledge' }), make('div', { className: 'legs' }));
+  if (title) fig.append(make('figcaption', { textContent: title }));
+  if (foot) fig.append(foot);
+  return fig;
+};
+const pick = (clothes, title) => {
+  const on = same(worn, clothes), b = make('button', { type: 'button', className: 'pick', textContent: on ? 'On the page' : 'Switch to him' });
+  b.setAttribute('aria-pressed', on);
+  b.setAttribute('aria-label', `${b.textContent}: ${title}`);
+  b.addEventListener('click', () => {
+    const spot = [...document.querySelectorAll('.pick')].indexOf(b);
+    worn = clothes;
+    draw();
+    $('wall-note').textContent = `${title} is on the page now, from the first fire to the last nap.`;
+    document.querySelectorAll('.pick')[spot]?.focus({ preventScroll: true });
+  });
+  return b;
+};
+showWall = () => {
+  const list = [easel(portrait(ORIGINAL), NAME, pick({}, NAME))];
+  wall.forEach((c, i) => list.push(easel(portrait(c), nameOf(i), pick(suit(c), nameOf(i)), i)));
+  for (const { src, title } of PAINTINGS) list.push(easel(make('img', { src, alt: title, loading: 'lazy' }), title));
+  do list.push(easel(null, '', make('a', { className: 'blank', href: '#play', textContent: 'Paint one' }))); while (list.length < 4);
+  $('easels').replaceChildren(...list);
+};
+$('hang').addEventListener('click', () => {
+  if (wall.some(c => same(c, coat))) return tell('This one is already in the gallery.');
+  if (wall.length >= MOST) return tell('The gallery is full. Take one down to make room.');
+  wall = [...wall, { ...coat }];
+  draw();
+  tell(`${nameOf(wall.length - 1)} is in the gallery, just below. Paint another one.`);
+});
+$('edit').addEventListener('click', () => {
+  change({ ...wall[open] });
+  $('close-up').close();
+  $('play').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+  tell('Back on the painting table. Hang him again when you like him.');
+});
+$('down').addEventListener('click', () => {
+  taken = { at: open, coat: wall[open], title: nameOf(open) };
+  wall = wall.filter((_, i) => i !== open);
+  draw();
+  $('close-up').close();
+  $('wall-note').textContent = taken.title + ' is off the wall.';
+  $('put-back').hidden = false;
+  $('put-back').focus();
+});
+$('put-back').addEventListener('click', () => {
+  wall = [...wall.slice(0, taken.at), taken.coat, ...wall.slice(taken.at)];
+  draw();
+  $('put-back').hidden = true;
+  $('wall-note').textContent = taken.title + ' is back on his easel.';
+});
+$('shut-it').addEventListener('click', () => $('close-up').close());
+$('close-up').addEventListener('click', e => { if (e.target === $('close-up')) $('close-up').close(); });
+showWall();
+
+// Ending: he sleeps until someone lights him up again.
+const sleepy = scene.querySelector('.body').cloneNode(true);
+sleepy.insertAdjacentHTML('beforeend', NOD);
+$('bed').append(sleepy);
+$('again').addEventListener('click', () => {
+  document.querySelector('.opening').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+  go.focus({ preventScroll: true });
+  // Wait until he is in view, so nobody misses the fire.
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); breathe(); } }, { threshold: .9 });
+  seen.observe(scene);
+});
+$('share').addEventListener('click', async () => {
+  // Phones open their own share menu. Everywhere else the link is copied.
+  if (!IN_CLAUDE && navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: document.title, text: 'Small dragon. Big fire.', url: HOME }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(HOME); $('bye').textContent = 'Link copied. Send him to a friend.'; }
+  catch { const f = $('link'); f.value = HOME; f.hidden = false; f.focus(); f.select(); $('bye').textContent = 'Copy this link and send him to a friend.'; }
+});
+
+// His eye follows the pointer.
+addEventListener('pointermove', e => {
+  if (still.matches) return;
+  const r = eye.getBoundingClientRect();
+  const dx = e.clientX - r.x, dy = e.clientY - r.y, d = Math.hypot(dx, dy) || 1;
+  eye.setAttribute('transform', `translate(${dx / d * 5} ${dy / d * 4})`);
+});
+}
+</script>
+</body>
+</html>
