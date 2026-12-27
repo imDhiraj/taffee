@@ -336,11 +336,11 @@ svg text{font-family:'Caveat Brush',cursive;fill:var(--ink);text-anchor:middle}
   <div id="places">
     <div id="no-color" hidden><p>He has no color yet. Paint him first, or share him just as he is.</p><button id="paint-first" type="button">Paint him first</button></div>
     <p id="poster-note" role="status"></p>
-    <div class="moves"><button class="hot" type="button" data-to="x">X</button><button class="hot" type="button" data-to="whatsapp">WhatsApp</button><button class="hot" type="button" data-to="instagram">Instagram</button><button id="apps" class="hot" type="button" hidden>More apps</button></div>
+    <div class="moves"><button class="hot" type="button" data-to="x">X</button><button class="hot" type="button" data-to="whatsapp">WhatsApp</button><button class="hot" type="button" data-to="instagram">Instagram</button><button class="hot" type="button" data-to="comment">Show Dhiraj on LinkedIn</button><button class="hot" type="button" data-to="post">New LinkedIn post</button><button id="apps" class="hot" type="button" hidden>More apps</button></div>
     <div class="moves"><button id="copy-shot" type="button">Copy picture</button><button id="save-shot" type="button">Save picture</button><button id="shut-poster" type="button">Close</button></div>
   </div>
   <div id="steps" hidden>
-    <ol><li id="step-1"></li><li id="step-2"></li></ol>
+    <ol id="step-list"></ol>
     <div class="moves"><a id="open-place" target="_blank" rel="noopener"></a><button id="other-place" type="button">Back</button></div>
   </div>
 </dialog>
@@ -377,6 +377,8 @@ const IN_CLAUDE = Boolean(window.claude) || /claude/.test(location.hostname);
 const HOME = IN_CLAUDE ? 'https://claude.ai/artifact/N8RzEbZH7Fd2N9k3tXtvvF' : location.href.split(/[?#]/)[0];
 // Written on every saved or shared picture, so people who see it can find the page.
 const ADDRESS = 'imdhiraj.github.io/taffee';
+// The LinkedIn post where visitors can add their picture as a comment. To use a newer post, put its link here.
+const LINKEDIN_POST = 'https://www.linkedin.com/posts/dhirajkumbhar_a-tiny-dragon-painting-on-a-mini-easel-gave-share-7542829954586198016-KnZS/';
 
 const $ = id => document.getElementById(id);
 const scene = $('scene'), eye = scene.querySelector('.eye'), go = $('go'), say = $('say');
@@ -627,14 +629,21 @@ if (IN_CLAUDE) {
   offerSave(download);
 
   // Share my picture. The window shows the picture and the places to post it. Websites can't put a picture into a post
-  // on X, WhatsApp or Instagram, so it is copied or saved first, and the window says what to do before the place opens.
+  // or a comment, so it is copied or saved first, and the window says what to do before the place opens.
+  // X and WhatsApp take a pasted picture. LinkedIn and Instagram don't, so there it is picked from the saved pictures.
   // More apps is the device's own share menu. That one does take the picture along.
   const touch = matchMedia('(pointer: coarse)').matches;
+  // iPhones put downloads in Files, where apps don't look for pictures. Press and hold saves to Photos.
+  const iPhone = touch && /iPhone|iPad|iPod|Mac/.test(navigator.platform);
   const PASTE = touch ? 'press and hold where you type, then tap Paste' : `press ${/Mac/.test(navigator.platform) ? 'Cmd' : 'Ctrl'} + V`;
+  const PICK = touch ? 'pick your newest picture' : `pick ${file}`;
+  const words = encodeURIComponent(caption);
   const PLACES = {
-    x: { name: 'X', url: 'https://x.com/intent/post?text=' + encodeURIComponent(caption) },
-    whatsapp: { name: 'WhatsApp', url: (touch ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + encodeURIComponent(caption), first: 'pick a chat, then ' },
-    instagram: { name: 'Instagram', url: 'https://www.instagram.com/', save: true }
+    x: { name: 'X', url: 'https://x.com/intent/post?text=' + words, paste: `When X opens, ${PASTE}. Your picture appears in the post.`, pick: `When X opens, press its photo button and ${PICK}.` },
+    whatsapp: { name: 'WhatsApp', url: (touch ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + words, paste: `When WhatsApp opens, pick a chat, then ${PASTE}. Your picture appears in the chat.`, pick: `When WhatsApp opens, pick a chat, add a photo and ${PICK}.` },
+    instagram: { name: 'Instagram', url: 'https://www.instagram.com/', pick: `When Instagram opens, press + or Create and ${PICK}.` },
+    post: { name: 'LinkedIn', url: 'https://www.linkedin.com/feed/?shareActive=true&text=' + words, pick: `When LinkedIn opens, ${touch ? 'start a post' : 'go to the post box'}, press the picture button and ${PICK}.`, last: `If the caption is not there yet, ${PASTE}.` },
+    comment: { name: 'LinkedIn', url: LINKEDIN_POST, pick: `When Dhiraj's post opens, go to the comment box, press the picture button and ${PICK}.`, last: `To add the caption, ${PASTE}.` }
   };
   let shot, pack;
   const hint = text => { $('poster-note').textContent = text; };
@@ -646,7 +655,7 @@ if (IN_CLAUDE) {
   };
   const copyShot = async () => {
     try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': shot })]); return true; }
-    catch { download(file, shot); return false; }
+    catch { if (!iPhone) download(file, shot); return false; }
   };
   if (touch) $('apps').parentNode.prepend($('apps'));
   $('post').hidden = false;
@@ -666,13 +675,19 @@ if (IN_CLAUDE) {
     catch (e) { if (e.name !== 'AbortError') hint('The share menu did not open. Pick another place, or save the picture.'); }
   });
   document.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', async () => {
-    const { name, url, first = '', save } = PLACES[b.dataset.to];
-    const copied = !save && await copyShot();
-    if (save) download(file, shot);
-    $('poster-title').textContent = `Add your picture on ${name}`;
-    $('step-1').textContent = copied ? 'Your picture is copied.' : `Your picture is saved as ${file}.`;
-    $('step-2').textContent = copied ? `When ${name} opens, ${first}${PASTE}. Your picture appears in the post.`
-      : save ? `When ${name} opens, press + or Create and pick the picture.` : `When ${name} opens, ${first}add the picture with its photo button.`;
+    const { name, url, paste, pick, last } = PLACES[b.dataset.to];
+    const steps = [];
+    if (paste && await copyShot()) steps.push('Your picture is copied.', paste);
+    else {
+      // LinkedIn doesn't always take the caption from the link, so it is copied too.
+      const copied = last && await navigator.clipboard.writeText(caption).then(() => true, () => false);
+      // If copying failed, copyShot has already saved the picture.
+      if (!paste && !iPhone) download(file, shot);
+      steps.push((iPhone ? 'Press and hold the picture above, then tap Save to Photos.' : `Your picture is saved as ${file}.`) + (copied ? ' A caption is copied too.' : ''), pick);
+      if (copied) steps.push(last);
+    }
+    $('poster-title').textContent = b.dataset.to === 'comment' ? 'Add your picture to Dhiraj\'s post' : `Add your picture on ${name}`;
+    $('step-list').replaceChildren(...steps.map(textContent => Object.assign(document.createElement('li'), { textContent })));
     $('open-place').textContent = `Open ${name}`;
     $('open-place').href = url;
     $('places').hidden = true;
@@ -681,9 +696,13 @@ if (IN_CLAUDE) {
   }));
   $('other-place').addEventListener('click', () => { showPlaces(); $('poster-title').focus(); });
   $('copy-shot').addEventListener('click', async () => {
-    hint(await copyShot() ? 'Copied. Paste it anywhere you like.' : `Copying is not possible here, so it is saved as ${file}.`);
+    hint(await copyShot() ? 'Copied. Paste it anywhere you like.' : iPhone ? 'Copying is not possible here. Press and hold the picture, then tap Save to Photos.' : `Copying is not possible here, so it is saved as ${file}.`);
   });
-  $('save-shot').addEventListener('click', () => { download(file, shot); hint(`Saved as ${file}.`); });
+  $('save-shot').addEventListener('click', () => {
+    if (iPhone) return hint('Press and hold the picture above, then tap Save to Photos.');
+    download(file, shot);
+    hint(`Saved as ${file}.`);
+  });
   $('paint-first').addEventListener('click', () => {
     $('poster').close();
     page.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
