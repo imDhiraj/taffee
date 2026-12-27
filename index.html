@@ -116,6 +116,8 @@ h2{margin:0;font:400 clamp(42px,6vw,64px)/1.05 'Caveat Brush',cursive}
 #paints button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}
 .moves #burn{background:var(--fire)}.moves #burn:hover{background:#FF8440}
 .moves #hang{background:var(--green)}
+.moves #post{background:var(--sun)}.moves #post:hover{background:var(--gold)}
+.moves [hidden]{display:none}
 #gallery{background:var(--gold);border-top:4px solid var(--ink)}
 .hall{max-width:1240px;margin:auto;padding:clamp(48px,7vw,88px) clamp(16px,5vw,72px)}
 .hall p{margin:12px 0 36px;font-size:19px}
@@ -135,8 +137,13 @@ h2{margin:0;font:400 clamp(42px,6vw,64px)/1.05 'Caveat Brush',cursive}
 #put-back[hidden]{display:none}
 #easels .blank{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;color:var(--ink);text-underline-offset:4px;font-weight:700}
 figcaption{margin-top:12px;font-weight:700;line-height:1.35;text-align:center}
-#close-up{width:min(92vw,640px);max-height:94vh;padding:16px;border:4px solid var(--ink);background:var(--white);color:var(--ink)}
-#close-up::backdrop{background:#1F2A1CCC}
+#close-up,#poster{width:min(92vw,640px);max-height:94vh;padding:16px;border:4px solid var(--ink);background:var(--white);color:var(--ink)}
+#close-up::backdrop,#poster::backdrop{background:#1F2A1CCC}
+#poster img{display:block;width:min(100%,46vh);height:auto;margin:0 auto 14px;border:3px solid var(--ink)}
+#poster p{margin:0 0 14px}
+#poster .moves+.moves{margin-top:12px}
+#poster .moves button{min-height:48px;padding:0 16px;font-size:16px}
+#poster [data-to]{background:var(--sun)}#poster [data-to]:hover{background:var(--gold)}
 #big>*{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
 .plate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}.plate h3{margin:0}
 .plate .moves button{min-height:48px;padding:0 16px;font-size:16px}
@@ -307,9 +314,16 @@ svg text{font-family:'Caveat Brush',cursive;fill:var(--ink);text-anchor:middle}
     <p id="note" role="status">Pick a paint, then tap a part of him.</p>
     <div id="paints" role="group" aria-label="Paints"></div>
     <div class="moves"><button id="burn" type="button">Fire breath</button><button id="undo" type="button">Undo</button><button id="wipe" type="button">Start again</button></div>
-    <div class="moves"><button id="hang" type="button">Hang in gallery</button><button id="wear" type="button">Let him wear it</button><button id="save" type="button" hidden>Save my picture</button></div>
+    <div class="moves"><button id="hang" type="button">Hang in gallery</button><button id="wear" type="button">Let him wear it</button><button id="post" type="button" hidden>Share my picture</button><button id="save" type="button" hidden>Save my picture</button></div>
   </div>
 </div>
+<dialog id="poster" aria-labelledby="poster-title">
+  <img id="shot" alt="Your painted dragon, ready to post">
+  <h3 id="poster-title">Show him to the world</h3>
+  <p id="poster-note" role="status"></p>
+  <div class="moves"><button type="button" data-to="x">Post on X</button><button type="button" data-to="whatsapp">Send on WhatsApp</button><button type="button" data-to="instagram">Post on Instagram</button></div>
+  <div class="moves"><button id="copy-shot" type="button">Copy picture</button><button id="save-shot" type="button">Save picture</button><button id="shut-poster" type="button">Close</button></div>
+</dialog>
 </section>
 <section id="gallery">
 <div class="hall">
@@ -341,6 +355,8 @@ const NAME = 'Taffee';
 // The page runs on its own site and inside Claude. HOME is the address that Share the dragon gives out.
 const IN_CLAUDE = Boolean(window.claude) || /claude/.test(location.hostname);
 const HOME = IN_CLAUDE ? 'https://claude.ai/artifact/N8RzEbZH7Fd2N9k3tXtvvF' : location.href.split(/[?#]/)[0];
+// Written on every saved or shared picture, so people who see it can find the page.
+const ADDRESS = 'imdhiraj.github.io/taffee';
 
 const $ = id => document.getElementById(id);
 const scene = $('scene'), eye = scene.querySelector('.eye'), go = $('go'), say = $('say');
@@ -557,13 +573,15 @@ const picture = async () => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
   await img.decode();
   const c = document.createElement('canvas');
-  c.width = 1200; c.height = 1160;
+  c.width = c.height = 1200;
   const x = c.getContext('2d');
-  x.fillStyle = '#FAFAF7'; x.fillRect(0, 0, 1200, 1160);
+  x.fillStyle = '#FAFAF7'; x.fillRect(0, 0, 1200, 1200);
   x.drawImage(img, 40, 40, 1120, 960);
   x.strokeStyle = '#1F2A1C'; x.lineWidth = 8; x.strokeRect(40, 40, 1120, 960);
   x.fillStyle = '#1F2A1C'; x.font = "72px 'Caveat Brush', cursive"; x.textAlign = 'center';
-  x.fillText(`${NAME}, painted by me`, 600, 1100);
+  x.fillText(`${NAME}, painted by me`, 600, 1090);
+  x.font = '600 34px Figtree, system-ui, sans-serif';
+  x.fillText(ADDRESS, 600, 1155);
   return new Promise(done => c.toBlob(done, 'image/png'));
 };
 const offerSave = keep => {
@@ -577,13 +595,65 @@ if (IN_CLAUDE) {
   // Claude hands files over itself, and only to some viewers. The button stays hidden for the rest.
   window.claude?.use?.('downloads').then(d => d && offerSave((filename, data) => d.save({ filename, data }))).catch(() => {});
 } else {
-  offerSave((name, blob) => {
+  const file = NAME.toLowerCase() + '.png';
+  const caption = `I painted ${NAME}, a small dragon with a big fire. Paint yours: ${HOME}`;
+  const download = (name, blob) => {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+  offerSave(download);
+
+  // Share my picture. Phones hand the picture to the app you pick. Computers get a window with the usual places,
+  // because websites there can't put a picture into a post by themselves: it is copied or saved for you instead.
+  const HOW = 'For X and WhatsApp, the picture is copied for you. Paste it into your post. For Instagram, it is saved. Press Create there and pick it.';
+  const PLACES = {
+    x: 'https://x.com/intent/post?text=' + encodeURIComponent(caption),
+    whatsapp: 'https://web.whatsapp.com/send?text=' + encodeURIComponent(caption),
+    instagram: 'https://www.instagram.com/'
+  };
+  let shot, shotOf;
+  const hint = text => { $('poster-note').textContent = text; };
+  const copyShot = async () => {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': shot })]); return true; }
+    catch { download(file, shot); return false; }
+  };
+  $('post').hidden = false;
+  $('post').addEventListener('click', async () => {
+    try {
+      // Keep the finished picture, so a second tap can share it at once.
+      if (!shot || !same(shotOf, coat)) { const now = { ...coat }; shot = await picture(); shotOf = now; }
+    } catch { return tell('The picture did not come out. You can try again.'); }
+    const pack = { files: [new File([shot], file, { type: 'image/png' })], text: caption };
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.(pack)) {
+      try { await navigator.share(pack); return tell('Off he goes. Paint another one.'); }
+      catch (e) {
+        if (e.name === 'AbortError') return;
+        if (e.name === 'NotAllowedError') return tell('Your picture is ready. Tap Share my picture once more.');
+      }
+    }
+    URL.revokeObjectURL($('shot').src);
+    $('shot').src = URL.createObjectURL(shot);
+    hint(HOW);
+    $('poster').showModal();
   });
+  document.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', async () => {
+    const to = b.dataset.to;
+    let copied = false;
+    if (to === 'instagram') download(file, shot); else copied = await copyShot();
+    const tab = window.open(PLACES[to], '_blank');
+    if (tab) tab.opener = null;
+    hint((copied ? 'The picture is copied. Paste it into your post.' : `The picture is saved as ${file}. Add it to your post.`)
+      + (tab ? '' : ' Your browser blocked the new tab, so open the site yourself.'));
+  }));
+  $('copy-shot').addEventListener('click', async () => {
+    hint(await copyShot() ? 'Copied. Paste it anywhere you like.' : `Copying is not possible here, so it is saved as ${file}.`);
+  });
+  $('save-shot').addEventListener('click', () => { download(file, shot); hint(`Saved as ${file}.`); });
+  $('shut-poster').addEventListener('click', () => $('poster').close());
+  $('poster').addEventListener('click', e => { if (e.target === $('poster')) $('poster').close(); });
 }
 
 // Gallery. Easels show the original dragon, then every one this visitor hung, then these paintings.
