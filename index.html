@@ -139,11 +139,18 @@ h2{margin:0;font:400 clamp(42px,6vw,64px)/1.05 'Caveat Brush',cursive}
 figcaption{margin-top:12px;font-weight:700;line-height:1.35;text-align:center}
 #close-up,#poster{width:min(92vw,640px);max-height:94vh;padding:16px;border:4px solid var(--ink);background:var(--white);color:var(--ink)}
 #close-up::backdrop,#poster::backdrop{background:#1F2A1CCC}
-#poster img{display:block;width:min(100%,46vh);height:auto;margin:0 auto 14px;border:3px solid var(--ink)}
-#poster p{margin:0 0 14px}
+#poster img{display:block;width:min(100%,34vh);height:auto;margin:0 auto 14px;border:3px solid var(--ink)}
+#poster p{margin:0 0 14px}#poster h3:focus{outline:none}
 #poster .moves+.moves{margin-top:12px}
 #poster .moves button{min-height:48px;padding:0 16px;font-size:16px}
-#poster [data-to]{background:var(--sun)}#poster [data-to]:hover{background:var(--gold)}
+#poster .hot{background:var(--sun)}#poster .hot:hover{background:var(--gold)}
+#poster a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:3px solid var(--ink);border-radius:10px;background:var(--fire);color:var(--ink);font-weight:700;text-decoration:none}
+#poster a:hover{background:#FF8440}
+#no-color{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px;padding:10px 12px;border:3px dashed var(--ink);border-radius:10px;background:var(--gold)}
+#no-color p{flex:1 1 200px;margin:0}
+#paint-first{min-height:44px;padding:0 14px;border:3px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#poster ol{margin:0 0 16px;padding-inline-start:1.4em}#poster li+li{margin-top:6px}
+#poster [hidden]{display:none}
 #big>*{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
 .plate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}.plate h3{margin:0}
 .plate .moves button{min-height:48px;padding:0 16px;font-size:16px}
@@ -169,6 +176,12 @@ h3{margin:0 0 4px;font:400 32px/1.15 'Caveat Brush',cursive}
 .moves button:hover{background:var(--gold)}.moves button:disabled{opacity:.45;cursor:default}
 .moves #act{background:var(--fire);min-width:154px}.moves #act:hover{background:#FF8440}
 @media(max-width:480px){.moves{width:100%}.moves button{padding:0 16px;flex:1 1 auto}.bar .moves{flex-wrap:nowrap}.bar .moves button{flex:none}.bar .moves #act{flex:1;min-width:0}}
+@media(min-width:861px){
+body,.facts p,.kit p,.hall p,.tale p,#end p{font-size:16px}
+h2{font-size:44px}h3{font-size:26px}.name{font-size:28px}
+#go{font-size:17px;min-height:52px;min-width:152px}
+.moves button{font-size:16px;min-height:48px;padding:0 18px}
+}
 svg text{font-family:'Caveat Brush',cursive;fill:var(--ink);text-anchor:middle}
 .line{stroke:var(--ink);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
 #dragon{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -319,10 +332,17 @@ svg text{font-family:'Caveat Brush',cursive;fill:var(--ink);text-anchor:middle}
 </div>
 <dialog id="poster" aria-labelledby="poster-title">
   <img id="shot" alt="Your painted dragon, ready to post">
-  <h3 id="poster-title">Show him to the world</h3>
-  <p id="poster-note" role="status"></p>
-  <div class="moves"><button type="button" data-to="x">Post on X</button><button type="button" data-to="whatsapp">Send on WhatsApp</button><button type="button" data-to="instagram">Post on Instagram</button></div>
-  <div class="moves"><button id="copy-shot" type="button">Copy picture</button><button id="save-shot" type="button">Save picture</button><button id="shut-poster" type="button">Close</button></div>
+  <h3 id="poster-title" tabindex="-1"></h3>
+  <div id="places">
+    <div id="no-color" hidden><p>He has no color yet. Paint him first, or share him just as he is.</p><button id="paint-first" type="button">Paint him first</button></div>
+    <p id="poster-note" role="status"></p>
+    <div class="moves"><button class="hot" type="button" data-to="x">X</button><button class="hot" type="button" data-to="whatsapp">WhatsApp</button><button class="hot" type="button" data-to="instagram">Instagram</button><button id="apps" class="hot" type="button" hidden>More apps</button></div>
+    <div class="moves"><button id="copy-shot" type="button">Copy picture</button><button id="save-shot" type="button">Save picture</button><button id="shut-poster" type="button">Close</button></div>
+  </div>
+  <div id="steps" hidden>
+    <ol><li id="step-1"></li><li id="step-2"></li></ol>
+    <div class="moves"><a id="open-place" target="_blank" rel="noopener"></a><button id="other-place" type="button">Back</button></div>
+  </div>
 </dialog>
 </section>
 <section id="gallery">
@@ -369,7 +389,7 @@ $('hint').textContent = 'Tap ' + NAME;
 
 // Two drawings of the same scene: fire to the side on wide screens, fire overhead on phones.
 const WIDE = {
-  box: '0 0 1200 575', at: [22, 154], mouth: [338, 322], words: [815, 218, 332, 122], hint: [815, 262, 84],
+  box: '0 0 1200 575', at: [22, 154], mouth: [338, 322], words: [815, 224, 320, 100], hint: [815, 258, 60],
   ground: 'M40 540C200 526 420 548 620 536',
   strokes: [[60, 90, 520, 60, 70], [640, 500, 1180, 470, 60], [20, 440, 420, 410, 54]],
   fire: 'M338 322C390 306 420 250 450 170 470 110 520 80 570 90 560 60 590 30 640 24 630 50 650 70 690 66 740 20 820 10 880 30 860 55 880 75 920 70 980 50 1060 60 1120 110 1090 115 1085 135 1110 150 1160 170 1185 210 1190 260 1165 245 1145 255 1145 285 1150 330 1110 380 1060 400 1065 375 1045 365 1020 380 960 430 880 450 800 440 815 425 800 405 775 412 700 440 600 430 540 400 470 370 410 345 338 322Z'
@@ -606,52 +626,69 @@ if (IN_CLAUDE) {
   };
   offerSave(download);
 
-  // Share my picture. Phones hand the picture to the app you pick. Computers get a window with the usual places,
-  // because websites there can't put a picture into a post by themselves: it is copied or saved for you instead.
-  const HOW = 'For X and WhatsApp, the picture is copied for you. Paste it into your post. For Instagram, it is saved. Press Create there and pick it.';
+  // Share my picture. The window shows the picture and the places to post it. Websites can't put a picture into a post
+  // on X, WhatsApp or Instagram, so it is copied or saved first, and the window says what to do before the place opens.
+  // More apps is the device's own share menu. That one does take the picture along.
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const PASTE = touch ? 'press and hold where you type, then tap Paste' : `press ${/Mac/.test(navigator.platform) ? 'Cmd' : 'Ctrl'} + V`;
   const PLACES = {
-    x: 'https://x.com/intent/post?text=' + encodeURIComponent(caption),
-    whatsapp: 'https://web.whatsapp.com/send?text=' + encodeURIComponent(caption),
-    instagram: 'https://www.instagram.com/'
+    x: { name: 'X', url: 'https://x.com/intent/post?text=' + encodeURIComponent(caption) },
+    whatsapp: { name: 'WhatsApp', url: (touch ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + encodeURIComponent(caption), first: 'pick a chat, then ' },
+    instagram: { name: 'Instagram', url: 'https://www.instagram.com/', save: true }
   };
-  let shot, shotOf;
+  let shot, pack;
   const hint = text => { $('poster-note').textContent = text; };
+  const showPlaces = () => {
+    $('steps').hidden = true;
+    $('places').hidden = false;
+    $('poster-title').textContent = 'Where should he go?';
+    hint($('apps').hidden ? 'Pick a place to post your picture.' : 'Pick a place to post your picture. More apps adds the picture by itself.');
+  };
   const copyShot = async () => {
     try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': shot })]); return true; }
     catch { download(file, shot); return false; }
   };
+  if (touch) $('apps').parentNode.prepend($('apps'));
   $('post').hidden = false;
   $('post').addEventListener('click', async () => {
-    try {
-      // Keep the finished picture, so a second tap can share it at once.
-      if (!shot || !same(shotOf, coat)) { const now = { ...coat }; shot = await picture(); shotOf = now; }
-    } catch { return tell('The picture did not come out. You can try again.'); }
-    const pack = { files: [new File([shot], file, { type: 'image/png' })], text: caption };
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.(pack)) {
-      try { await navigator.share(pack); return tell('Off he goes. Paint another one.'); }
-      catch (e) {
-        if (e.name === 'AbortError') return;
-        if (e.name === 'NotAllowedError') return tell('Your picture is ready. Tap Share my picture once more.');
-      }
-    }
+    try { shot = await picture(); } catch { return tell('The picture did not come out. You can try again.'); }
+    pack = { files: [new File([shot], file, { type: 'image/png' })], text: caption };
+    // Only a reminder: an uncolored dragon can still be shared.
+    $('no-color').hidden = Object.keys(PARTS).some(k => coat[k] && coat[k].toUpperCase() !== '#FFFFFF');
+    $('apps').hidden = !navigator.canShare?.(pack);
     URL.revokeObjectURL($('shot').src);
     $('shot').src = URL.createObjectURL(shot);
-    hint(HOW);
-    $('poster').showModal();
+    showPlaces();
+    if (!$('poster').open) $('poster').showModal();
+  });
+  $('apps').addEventListener('click', async () => {
+    try { await navigator.share(pack); hint('Off he goes.'); }
+    catch (e) { if (e.name !== 'AbortError') hint('The share menu did not open. Pick another place, or save the picture.'); }
   });
   document.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', async () => {
-    const to = b.dataset.to;
-    let copied = false;
-    if (to === 'instagram') download(file, shot); else copied = await copyShot();
-    const tab = window.open(PLACES[to], '_blank');
-    if (tab) tab.opener = null;
-    hint((copied ? 'The picture is copied. Paste it into your post.' : `The picture is saved as ${file}. Add it to your post.`)
-      + (tab ? '' : ' Your browser blocked the new tab, so open the site yourself.'));
+    const { name, url, first = '', save } = PLACES[b.dataset.to];
+    const copied = !save && await copyShot();
+    if (save) download(file, shot);
+    $('poster-title').textContent = `Add your picture on ${name}`;
+    $('step-1').textContent = copied ? 'Your picture is copied.' : `Your picture is saved as ${file}.`;
+    $('step-2').textContent = copied ? `When ${name} opens, ${first}${PASTE}. Your picture appears in the post.`
+      : save ? `When ${name} opens, press + or Create and pick the picture.` : `When ${name} opens, ${first}add the picture with its photo button.`;
+    $('open-place').textContent = `Open ${name}`;
+    $('open-place').href = url;
+    $('places').hidden = true;
+    $('steps').hidden = false;
+    $('poster-title').focus();
   }));
+  $('other-place').addEventListener('click', () => { showPlaces(); $('poster-title').focus(); });
   $('copy-shot').addEventListener('click', async () => {
     hint(await copyShot() ? 'Copied. Paste it anywhere you like.' : `Copying is not possible here, so it is saved as ${file}.`);
   });
   $('save-shot').addEventListener('click', () => { download(file, shot); hint(`Saved as ${file}.`); });
+  $('paint-first').addEventListener('click', () => {
+    $('poster').close();
+    page.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
+    tell('Pick a paint, then tap a part of him. Or let Fire breath do it.');
+  });
   $('shut-poster').addEventListener('click', () => $('poster').close());
   $('poster').addEventListener('click', e => { if (e.target === $('poster')) $('poster').close(); });
 }
